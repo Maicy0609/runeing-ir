@@ -20,7 +20,7 @@ from runeing.lang import ParseError, parse  # noqa: E402
 def render(path: Path) -> tuple[str, int]:
     lines: list[str] = []
     try:
-        src = parse(path.read_text(encoding="utf-8"))
+        src = parse(path.read_text(encoding="utf-8-sig"))
     except ParseError as exc:
         return f"[解析错误] {exc}", 1
 
@@ -48,7 +48,11 @@ def main() -> int:
     if len(sys.argv) < 2:
         print("用法: compile.py <file.rune>")
         return 2
-    out, code = render(Path(sys.argv[1]))
+    path = Path(sys.argv[1])
+    if not path.is_file():
+        print(f"[解析错误] 文件不存在：{path}")
+        return 1
+    out, code = render(path)
     print(out)
     return code
 

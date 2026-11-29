@@ -62,9 +62,20 @@ class Projectile:
         return (self.create or ()) + self.emit
 
     def value(self) -> Value:
-        """求值：保留元素、形态、工作量与段落路径。"""
+        """求值：保留元素、形态、工作量与段落路径。
+
+        ``create`` 未知时，pipeline 的第一段显式写成 ``unknown``，
+        而不是把整条路径清空——清空会让「有 emit」看起来像「无 emit」，
+        与 ``docs/language.md`` §3.3 的判读规则相反。
+        """
         if self.create is None:
-            return Value(element=self.element, form="projectile", work=self.declared_runes)
+            emit_label = "+".join(r.name for r in self.emit)
+            return Value(
+                element=self.element,
+                form="projectile",
+                work=self.declared_runes,
+                pipeline=("unknown", emit_label),
+            )
         create = "+".join(r.name for r in self.create)
         emit = "+".join(r.name for r in self.emit)
         return Value(

@@ -12,7 +12,7 @@ PROTO = Path(__file__).resolve().parents[1] / "proto"
 if str(PROTO) not in sys.path:
     sys.path.insert(0, str(PROTO))
 
-from runeing.core import capacity_status  # noqa: E402
+from runeing.core import capacity_verdict  # noqa: E402
 from runeing.query import lookup  # noqa: E402
 from runeing.template import Projectile  # noqa: E402
 from runeing.types import element_status  # noqa: E402
@@ -37,7 +37,7 @@ def describe(p: Projectile | None, name: str) -> list[str]:
         f"  emit: {[r.name for r in p.emit]}",
         f"  已知魔文: {len(p.known_runes)}/{p.declared_runes}",
         f"  求值: {p.value()}",
-        f"  容量({p.declared_runes}): {capacity_status(p.declared_runes)}",
+        f"  容量({p.declared_runes}): {capacity_verdict(p.declared_runes)}",
     ]
     return lines
 
@@ -59,7 +59,7 @@ def render() -> str:
 
     parts.append("=== 示例 4：容量 ===")
     for n in (10, 13, 15, 4):
-        parts.append(f"输入: {n} → 输出: {capacity_status(n)}")
+        parts.append(f"输入: {n} → 输出: {capacity_verdict(n)}")
     parts.append("")
 
     parts.append("=== 示例 5：元素 ===")

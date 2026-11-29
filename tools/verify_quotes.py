@@ -4,10 +4,10 @@
 规则：
 - 引文按 ``……`` 分段，每段都必须在该章正文中按顺序出现；
 - 任何一条不通过即非零退出；
-- 原文路径通过 ``--source`` 指定，默认 ``/upload`` 下的小说 txt。
+- 原文路径通过 ``--source`` 指定，默认从 ``--source`` 指定的路径读取。
 
 用法：
-    python3 tools/verify_quotes.py --source /upload/83f2....txt
+    python3 tools/verify_quotes.py --source /path/to/novel.txt
 """
 from __future__ import annotations
 

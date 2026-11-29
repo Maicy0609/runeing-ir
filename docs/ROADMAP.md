@@ -28,7 +28,7 @@
 | 诊断 | 容量 4 码 + 元素 6 码 |
 | IR | `kind / element / create / emit`，两个 kind |
 | 求值 | `Value(element, form)`，不消费结构 |
-| 测试 | 38 个，含 golden 与文档防漂移 |
+| 测试 | 69 个，含 golden 与文档防漂移 |
 | 检查 | `ruff` / `mypy --strict` 全绿 |
 | 可编译咒语 | **1.5 / 25**（光射线完整，丢冰块 create 未知） |
 

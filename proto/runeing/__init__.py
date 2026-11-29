@@ -9,6 +9,7 @@ from .core import (
     Spell,
     Topology,
     capacity_status,
+    capacity_verdict,
 )
 from .template import Projectile, Value
 from .types import (
@@ -38,6 +39,7 @@ __all__ = [
     "Topology",
     "Value",
     "capacity_status",
+    "capacity_verdict",
     "element_status",
     "is_sim_category",
 ]

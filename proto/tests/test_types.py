@@ -39,3 +39,9 @@ def test_sim_categories_are_three() -> None:
     assert is_sim_category("攻击")
     # 真实层开放集里的类别，不应被当成模拟三分类
     assert not is_sim_category("增益")
+
+
+def test_unlisted_element_is_not_instance() -> None:
+    """词表外元素必须是“未收录”，不能被当成有实例或被当成不存在。"""
+    assert element_status("炎") == "未收录"
+    assert element_status("光系") == "未收录"

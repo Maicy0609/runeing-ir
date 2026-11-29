@@ -65,3 +65,14 @@ def test_no_silent_unknown() -> None:
     for row in load_raw():
         assert "create" in row, f"{row['spell']} 缺 create 字段"
         assert "create_source" in row, f"{row['spell']} 缺 create_source 字段"
+
+
+def test_unknown_create_keeps_emit_path() -> None:
+    """create 未知 ≠ 无 emit。pipeline 不能清空，否则两种形态读起来一样。"""
+    from runeing.query import lookup
+
+    item = lookup("丢冰块", TEMPLATES)
+    assert item is not None
+    value = item.value()
+    assert value.form == "projectile"
+    assert value.pipeline == ("unknown", "发射+发射")

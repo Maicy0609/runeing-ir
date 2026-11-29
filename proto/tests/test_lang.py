@@ -105,3 +105,64 @@ def test_ray_and_flash_differ() -> None:
     # 差异可追溯：投射有 emit 段，闪光术没有
     assert ray.pipeline and not flash.pipeline
     assert flash.form == "opaque"
+
+
+def test_check_unlisted_element_is_error() -> None:
+    """词表外的元素不能回落到“有实例”：那是凭空发证据。"""
+    diags = check(parse("火炎 : 炎 = 发光 -> 点"))
+    assert has_error(diags)
+    elem = [d for d in diags if d.code == "E_ELEMENT"]
+    assert elem and "未收录" in elem[0].message
+
+
+def test_check_known_absent_element_message() -> None:
+    diags = check(parse("雷击 : 雷 = 发光 -> 点"))
+    elem = [d for d in diags if d.code == "E_ELEMENT"]
+    assert elem and "原文未出现" in elem[0].message
+
+
+def test_lower_rejects_emit_inside_create() -> None:
+    """位置匹配的假阳性：发射 -> 发射 -> 发射 -> 发射 不是投射。"""
+    ir = lower(parse("乱写 : 火 = 发射 -> 发射 -> 发射 -> 发射"))
+    assert ir.form == "opaque"
+    assert ir.apply is None
+
+
+def test_lower_rejects_partly_contaminated_create() -> None:
+    ir = lower(parse("怪东西 : 光 = 发光 -> 发射 -> 发射 -> 发射"))
+    assert ir.form == "opaque"
+
+
+def test_check_warns_on_contaminated_shape() -> None:
+    diags = check(parse("乱写 : 火 = 发射 -> 发射 -> 发射 -> 发射"))
+    assert any(d.code == "W_STRUCTURE" for d in diags)
+
+
+def test_lower_still_accepts_clean_projectile() -> None:
+    ir = lower(parse(GOOD))
+    assert ir.form == "projectile"
+    assert ir.apply is not None
+    assert ir.apply.create == ("发光", "点")
+
+
+def test_parse_rejects_duplicate_repeat_symbol() -> None:
+    with pytest.raises(ParseError):
+        parse("怪东西 : 光 = 发光 * 2 * 3")
+
+
+def test_parse_rejects_ascii_repeat_letter() -> None:
+    """文档只允许 *；x/X 不是语法，不能被静默接受，也不能被当成魔文名。"""
+    with pytest.raises(ParseError):
+        parse("怪东西 : 光 = 发光x2")
+    with pytest.raises(ParseError):
+        parse("怪东西 : 光 = 发光 X 2")
+
+
+def test_parse_rejects_whitespace_in_rune_name() -> None:
+    with pytest.raises(ParseError):
+        parse("怪东西 : 光 = 发 光")
+
+
+def test_parse_rejects_dangling_repeat_symbol() -> None:
+    with pytest.raises(ParseError):
+        parse("怪东西 : 光 = 发光 *")

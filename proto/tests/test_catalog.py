@@ -25,23 +25,24 @@ def test_light_ray_is_full() -> None:
 def test_flash_is_partial() -> None:
     entry = next(e for e in build(CORPUS) if e.name == "闪光术")
     assert entry.rune_count == 2
-    assert entry.depth in {"partial", "full"}
+    assert entry.depth == "partial", "结构只是推断，不能升成 full"
 
 
 def test_name_only_not_upgraded() -> None:
     """没有魔文数就是没有，不能因为别的咒语有就补上。"""
     entry = next(e for e in build(CORPUS) if e.name == "火苗")
     assert entry.rune_count is None
-    assert entry.depth in {"ring_only", "name_only"}
+    assert entry.depth == "ring_only", "有环数但无魔文数，只能算 ring_only"
 
 
-def test_depths_are_disjoint() -> None:
-    entries = build(CORPUS)
-    total = sum(1 for _ in entries)
-    by_depth = sum(
-        1
-        for depth in ("full", "partial", "ring_only", "name_only")
-        for e in entries
-        if e.depth == depth
-    )
-    assert total == by_depth
+def test_depth_matches_fields() -> None:
+    """分档必须由字段推出来，不能只图“四选一必然恒真”。"""
+    for e in build(CORPUS):
+        if e.rune_count is not None and e.structure:
+            assert e.depth == "full", e.name
+        elif e.rune_count is not None:
+            assert e.depth == "partial", e.name
+        elif e.rings is not None:
+            assert e.depth == "ring_only", e.name
+        else:
+            assert e.depth == "name_only", e.name

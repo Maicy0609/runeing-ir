@@ -18,7 +18,7 @@ EXPECTED = """\
   emit: ['发射', '发射']
   已知魔文: 4/4
   求值: Value(element='光', form='projectile', work=4, pipeline=('发光+点', '发射+发射'))
-  容量(4): unknown
+  容量(4): 常态
 
 === 示例 2：残缺实例 ===
 输入: "丢冰块"
@@ -28,8 +28,8 @@ EXPECTED = """\
   create: None [unknown]
   emit: ['发射', '发射']
   已知魔文: 2/4
-  求值: Value(element='冰', form='projectile', work=4, pipeline=())
-  容量(4): unknown
+  求值: Value(element='冰', form='projectile', work=4, pipeline=('unknown', '发射+发射'))
+  容量(4): 常态
 
 === 示例 3：不认识的咒语 ===
 输入: "火苗"
@@ -39,7 +39,7 @@ EXPECTED = """\
 输入: 10 → 输出: 常态
 输入: 13 → 输出: 一秒后崩溃
 输入: 15 → 输出: 失败
-输入: 4 → 输出: unknown
+输入: 4 → 输出: 常态
 
 === 示例 5：元素 ===
 输入: "光" → 输出: 有实例

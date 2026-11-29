@@ -85,7 +85,7 @@ class Spell:
         return sum(len(r.runes) for r in self.rings)
 
     def capacity(self) -> str:
-        return capacity_status(self.rune_count)
+        return capacity_verdict(self.rune_count)
 
 
 # 容量已知点（不内插）
@@ -95,9 +95,11 @@ CAP_FAIL = 15
 
 
 def capacity_status(n: int) -> str:
-    """容量三值函数。
+    """容量采样函数：只认原文给出的点，其余 ``unknown``。
 
-    只在语料给出实数的点上返回值，其余返回 ``unknown``：
+    这是**采样层**，不含单调上界。调用方若要「能不能稳定成型」的结论，
+    应使用 :func:`capacity_verdict`，否则 4 个魔文会被答成 ``unknown``，
+    与 ``docs/language.md`` §3.1 的单调判定矛盾。
 
     - 10 —— 第 44 章“我平时也就容纳十个魔文”（叙述·拟人修辞）
     - 13 —— 第 44 章“稳定上限十三个”；第 58 章实测“只维持了一秒”
@@ -110,3 +112,18 @@ def capacity_status(n: int) -> str:
     if n == CAP_FAIL:
         return "失败"
     return "unknown"
+
+
+def capacity_verdict(n: int) -> str:
+    """容量判定：两端单调，中间采样。**唯一的判定入口。**
+
+    - ``n ≤ 10`` → 常态（10 是容纳上界，小于它必然在常态内，不是内插）
+    - ``n ≥ 15`` → 失败（15 已“根本稳定不住”，更多只会更糟）
+    - 13 → 一秒后崩溃
+    - 11 / 12 / 14 → ``unknown``（未采样，不内插）
+    """
+    if n <= CAP_TYPICAL:
+        return "常态"
+    if n >= CAP_FAIL:
+        return "失败"
+    return capacity_status(n)

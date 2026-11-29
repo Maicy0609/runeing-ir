@@ -9,7 +9,7 @@
 注意：原文只说“其中有两个魔文你已经学会”，未说这两个在环上的位置，
 因此本验证**不使用“前 N 个”**，只用 role 计数 + 旋转规范形。
 """
-from runeing.core import Ring, Rune, Spell, capacity_status
+from runeing.core import Ring, Rune, Spell, capacity_verdict
 
 # 名称来源：原文写的是语义“发光的点”，拆成两个魔文名属于推断
 发光 = Rune("发光", role="element", name_source="推断")
@@ -47,7 +47,7 @@ print()
 print(f"闪光术: {[r.name for r in 闪光术.rings[0].runes]}  角色={闪光术.rings[0].roles()}")
 print(f"光射线: {[r.name for r in ring.runes]}  角色={ring.roles()}")
 print(f"规范形(旋转归一): {base}")
-print(f"容量(4 魔文): {capacity_status(光射线.rune_count)}  ← 未采样点，按不内插原则返回 unknown")
+print(f"容量(4 魔文): {capacity_verdict(光射线.rune_count)}  ← 上界单调：≤10 必然常态")
 print()
 print("名称来源标注：")
 for r in ring.runes:
